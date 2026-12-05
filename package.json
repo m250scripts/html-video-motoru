@@ -1,0 +1,15 @@
+{
+  "name": "html-video-motoru",
+  "version": "1.0.0",
+  "description": "HTML/CSS sablonlarindan dikey (1080x1920) mp4 ureten sade video motoru: headless Chrome + ffmpeg",
+  "main": "motor.js",
+  "license": "MIT",
+  "author": "M250 Development",
+  "scripts": {
+    "ornek1": "node motor.js senaryolar/ornek-baslik.json",
+    "ornek2": "node motor.js senaryolar/ornek-liste.json",
+    "kareler": "node motor.js senaryolar/ornek-baslik.json --kareler"
+  },
+  "dependencies": { "ffmpeg-static": "^5.2.0", "puppeteer-core": "^22.0.0" },
+  "engines": { "node": ">=18" }
+}
