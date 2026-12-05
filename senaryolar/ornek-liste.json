@@ -1,0 +1,13 @@
+{
+  "sablon": "liste-karti",
+  "ad": "ornek-liste",
+  "baslik": "3 ipucu",
+  "giris": "Hizli bir liste videosu",
+  "maddeler": [
+    { "baslik": "Sablonu kucuk tut", "alt": "Tek HTML dosyasi, harici bagimlilik yok." },
+    { "baslik": "Zamani sen yonet", "alt": "Animasyon t degerinden hesaplanir." },
+    { "baslik": "Once kareleri bak", "alt": "--kareler ile hizli onizleme." }
+  ],
+  "kapanis": "Hepsi bu",
+  "kartSuresi": 2.5
+}

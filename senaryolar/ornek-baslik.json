@@ -1,0 +1,9 @@
+{
+  "sablon": "baslik-kartlari",
+  "ad": "ornek-baslik",
+  "sahneler": [
+    { "baslik": "HTML ile *video* yap", "alt": "Sablon, senaryo, tek komut.", "sure": 2.5 },
+    { "baslik": "Her kare *deterministik*", "alt": "Ayni zaman, ayni kare.", "sure": 2.5 },
+    { "baslik": "Kendi *sablonunu* yaz", "alt": "window.T(t) yeter.", "sure": 2.5 }
+  ]
+}
