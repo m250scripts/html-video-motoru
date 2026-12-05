@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Liste karti</title>
+<!-- بسم الله الرحمن الرحيم -->
+<!--
+  Sablon: liste-karti. Acik temali, numarali kartlar sirayla gelir; ustte ilerleme parcalari, altta kelime kelime altyazi.
+  Senaryo alanlari:
+    baslik: "N sey" gibi acilis basligi         giris: acilis alt metni (istege bagli)
+    maddeler: [ { baslik, alt }, ... ]            kapanis: kapanis metni (istege bagli)
+    kartSuresi: her kart suresi (sn, varsayilan 3)
+    renkler: { zemin, vurgu, vurgu2, yazi }       (istege bagli)
+-->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100vw;height:100vh;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;position:relative}
+#bg{position:absolute;inset:0}
+.seg{position:absolute;left:7vw;right:7vw;top:9vh;display:flex;gap:1vw}
+.seg i{flex:1;height:1.4vw;border-radius:1vw;background:rgba(0,0,0,.12);overflow:hidden}
+.seg u{display:block;height:100%;width:0}
+.acilis,.kapanis{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh;padding:0 8vw}
+.acilis h1,.kapanis h1{font-weight:900;font-size:13vw;line-height:1;letter-spacing:-.02em}
+.acilis p,.kapanis p{font-weight:600;font-size:4.4vw;opacity:.7}
+.kart{position:absolute;left:7vw;width:86vw;top:17vh;height:56vh;border-radius:5vw;padding:5vw;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:2vh;box-shadow:0 5vh 10vh -4vh rgba(30,20,120,.5)}
+.no{position:absolute;right:4vw;top:0;font-weight:900;font-size:22vw;line-height:1;color:rgba(255,255,255,.16)}
+.kart h2{font-weight:900;font-size:8.6vw;line-height:1.04}
+.kart p{font-weight:500;font-size:4.4vw;line-height:1.3;opacity:.9}
+.cap{position:absolute;left:0;right:0;top:79vh;text-align:center;font-weight:800;font-size:6vw;line-height:1.2;padding:0 8vw}
+.cap span{display:inline-block;margin:0 .14em;opacity:0}
+</style></head><body>
+<div id="bg"></div><div class="seg" id="seg"></div>
+<div class="acilis" id="acilis"></div>
+<div id="kartlar"></div>
+<div class="cap" id="cap"></div>
+<div class="kapanis" id="kapanis"></div>
+<script>
+const S = window.SENARYO || {};
+const R = Object.assign({ zemin: '#eef0f6', vurgu: '#6d4cff', vurgu2: '#22d3ee', yazi: '#10131f' }, S.renkler || {});
+const maddeler = (S.maddeler && S.maddeler.length ? S.maddeler : [{ baslik: 'Ornek', alt: 'Ornek madde' }]);
+const KS = S.kartSuresi || 3, GIRIS = S.giris ? 2.2 : 1.6, KAPANIS = S.kapanis ? 2.4 : 1.2;
+const toplam = GIRIS + maddeler.length * KS + KAPANIS;
+window.SURE = toplam; window.KAPAK = Math.min(0.8, GIRIS / 2);
+
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+document.body.style.color = R.yazi;
+document.getElementById('bg').style.background = R.zemin;
+document.getElementById('acilis').innerHTML = `<h1>${esc(S.baslik || 'Liste')}</h1>${S.giris ? `<p>${esc(S.giris)}</p>` : ''}`;
+document.getElementById('kapanis').innerHTML = `<h1>${esc(S.kapanis || '')}</h1>`;
+
+const seg = document.getElementById('seg');
+maddeler.forEach(() => { seg.insertAdjacentHTML('beforeend', `<i><u style="background:linear-gradient(90deg,${R.vurgu},${R.vurgu2})"></u></i>`); });
+const segs = [...seg.querySelectorAll('u')];
+
+const kartlar = maddeler.map((m, k) => {
+  const d = document.createElement('div'); d.className = 'kart';
+  d.style.background = `linear-gradient(160deg,${R.vurgu},#3a2bd6)`;
+  d.innerHTML = `<div class="no">${String(k + 1).padStart(2, '0')}</div><h2>${esc(m.baslik || '')}</h2><p>${esc(m.alt || '')}</p>`;
+  d.style.opacity = 0; document.getElementById('kartlar').appendChild(d); return d;
+});
+
+// altyazi: her kartin basligi kelime kelime
+const cap = document.getElementById('cap');
+const kelimeler = maddeler.map((m) => String(m.baslik || '').split(/\s+/).filter(Boolean));
+const sinirla = (v) => Math.max(0, Math.min(1, v));
+const yumusat = (p) => 1 - Math.pow(1 - p, 3);
+
+window.T = function (t) {
+  const ac = document.getElementById('acilis'), kp = document.getElementById('kapanis');
+  ac.style.opacity = t < GIRIS ? String(1 - yumusat(sinirla((t - (GIRIS - 0.4)) / 0.4))) : '0';
+  const kt = GIRIS + maddeler.length * KS;
+  kp.style.opacity = t >= kt ? String(yumusat(sinirla((t - kt) / 0.5))) : '0';
+  let aktif = -1;
+  if (t >= GIRIS && t < kt) aktif = Math.min(maddeler.length - 1, Math.floor((t - GIRIS) / KS));
+  kartlar.forEach((e, k) => {
+    if (k !== aktif) { e.style.opacity = 0; return; }
+    const y = t - GIRIS - k * KS, g = yumusat(sinirla(y / 0.5)), c = yumusat(sinirla((y - (KS - 0.35)) / 0.35));
+    e.style.opacity = g * (1 - c);
+    e.style.transform = `translateX(${(1 - g) * 12 - c * 8}vw) rotate(${(1 - g) * 3}deg)`;
+  });
+  segs.forEach((u, k) => { u.style.width = (100 * sinirla((t - GIRIS - k * KS) / KS)) + '%'; });
+  if (aktif >= 0) {
+    const y = t - GIRIS - aktif * KS, w = kelimeler[aktif];
+    cap.innerHTML = w.map((x, j) => {
+      const goster = y > 0.35 + j * 0.18;
+      return `<span style="opacity:${goster ? 1 : 0};color:${j === w.length - 1 ? R.vurgu : 'inherit'}">${esc(x)}</span>`;
+    }).join('');
+  } else cap.innerHTML = '';
+};
+window.T(0);
+</script></body></html>
